@@ -16,6 +16,8 @@ struct PropertyDetailView: View {
                 switch selectedTab {
                 case .overview:
                     OverviewTabView(property: property)
+                case .finances:
+                    FinancesTabView(property: property)
                 case .documents:
                     DocumentsTabView(property: property)
                 case .photos:
@@ -71,7 +73,7 @@ struct PropertyDetailView: View {
 struct OverviewTabView: View {
     @Bindable var property: Property
     @State private var isEditing = false
-    
+
     private let currencyFormatter: NumberFormatter = {
         let f = NumberFormatter()
         f.numberStyle = .currency
@@ -79,7 +81,18 @@ struct OverviewTabView: View {
         f.locale = Locale(identifier: "de_DE")
         return f
     }()
-    
+
+    private var typeColor: Color {
+        switch property.propertyType {
+        case .house: return .blue
+        case .apartment: return .purple
+        case .commercial: return .orange
+        case .land: return .green
+        case .garage: return .gray
+        case .other: return .teal
+        }
+    }
+
     var body: some View {
         ScrollView {
             VStack(spacing: 20) {
@@ -91,28 +104,26 @@ struct OverviewTabView: View {
                                 HStack(spacing: 8) {
                                     Image(systemName: property.propertyType.icon)
                                         .font(.title2)
-                                        .foregroundStyle(.blue)
+                                        .foregroundStyle(typeColor)
                                     Text(property.name)
                                         .font(.title2)
                                         .fontWeight(.bold)
                                 }
-                                
+
                                 Text(property.fullAddress)
                                     .font(.body)
                                     .foregroundStyle(.secondary)
                             }
-                            
+
                             Spacer()
-                            
-                            VStack(alignment: .trailing, spacing: 2) {
-                                Text(property.propertyType.rawValue)
-                                    .font(.caption)
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 4)
-                                    .background(Color.blue.opacity(0.1))
-                                    .foregroundStyle(.blue)
-                                    .clipShape(Capsule())
-                            }
+
+                            Text(property.propertyType.rawValue)
+                                .font(.caption)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 4)
+                                .background(typeColor.opacity(0.1))
+                                .foregroundStyle(typeColor)
+                                .clipShape(Capsule())
                         }
                     }
                 }

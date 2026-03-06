@@ -223,19 +223,7 @@ struct ExpenseRow: View {
         .padding(.vertical, 4)
     }
     
-    private var categoryColor: Color {
-        switch expense.category.color {
-        case "red": return .red
-        case "orange": return .orange
-        case "yellow": return .yellow
-        case "green": return .green
-        case "blue": return .blue
-        case "purple": return .purple
-        case "mint": return .mint
-        case "cyan": return .cyan
-        default: return .gray
-        }
-    }
+    private var categoryColor: Color { expense.category.swiftUIColor }
 }
 
 // MARK: - Time Period
@@ -455,18 +443,8 @@ struct ExpenseDetailView: View {
         }
     }
     
-    private var categoryColor: Color {
-        switch expense.category.color {
-        case "red": return .red
-        case "orange": return .orange
-        case "yellow": return .yellow
-        case "green": return .green
-        case "blue": return .blue
-        case "purple": return .purple
-        default: return .gray
-        }
-    }
-    
+    private var categoryColor: Color { expense.category.swiftUIColor }
+
     private func deleteExpense() {
         if let index = property.expenses.firstIndex(where: { $0.id == expense.id }) {
             property.expenses.remove(at: index)

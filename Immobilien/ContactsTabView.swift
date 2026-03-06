@@ -285,7 +285,7 @@ struct ContactRowView: View {
         case .chimneySweep: return .gray
         case .manager: return .green
         case .neighbor: return .mint
-        case .other: return .secondary
+        case .other: return .gray
         }
     }
 }

@@ -235,9 +235,6 @@ struct DocumentRowView: View {
     var onDelete: () -> Void
     var onExport: () -> Void
 
-    @State private var isEditing = false
-    @State private var editedCategory: DocumentCategory = .other
-
     var body: some View {
         GroupBox {
             HStack(spacing: 12) {

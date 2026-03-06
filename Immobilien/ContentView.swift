@@ -172,16 +172,18 @@ struct ContentView: View {
 
 enum DetailTab: String, CaseIterable, Identifiable {
     case overview = "Übersicht"
+    case finances = "Finanzen"
     case documents = "Dokumente"
     case photos = "Fotos"
     case oilLevel = "Ölstand"
     case contacts = "Kontakte"
-    
+
     var id: String { rawValue }
-    
+
     var icon: String {
         switch self {
         case .overview: return "info.circle.fill"
+        case .finances: return "eurosign.circle.fill"
         case .documents: return "doc.fill"
         case .photos: return "photo.fill"
         case .oilLevel: return "fuelpump.fill"

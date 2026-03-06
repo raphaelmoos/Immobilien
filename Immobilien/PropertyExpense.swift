@@ -108,6 +108,24 @@ enum ExpenseCategory: String, Codable, CaseIterable, Identifiable {
     }
 }
 
+import SwiftUI
+
+extension ExpenseCategory {
+    var swiftUIColor: Color {
+        switch color {
+        case "red": return .red
+        case "orange": return .orange
+        case "yellow": return .yellow
+        case "green": return .green
+        case "blue": return .blue
+        case "purple": return .purple
+        case "mint": return .mint
+        case "cyan": return .cyan
+        default: return .gray
+        }
+    }
+}
+
 enum RecurringInterval: String, Codable, CaseIterable, Identifiable {
     case monthly = "Monatlich"
     case quarterly = "Vierteljährlich"
