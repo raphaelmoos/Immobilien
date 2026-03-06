@@ -29,7 +29,7 @@ struct PhotosTabView: View {
     var body: some View {
         VStack(spacing: 0) {
             // Toolbar
-            HStack {
+            HStack(spacing: 10) {
                 Picker("Kategorie", selection: $selectedCategory) {
                     Text("Alle Kategorien")
                         .tag(nil as PhotoCategory?)
@@ -39,27 +39,29 @@ struct PhotosTabView: View {
                             .tag(category as PhotoCategory?)
                     }
                 }
-                .frame(width: 200)
-                
+                .pickerStyle(.menu)
+
                 Spacer()
-                
-                HStack(spacing: 4) {
-                    Image(systemName: "square.grid.3x3")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Slider(value: $columnCount, in: 2...6, step: 1)
-                        .frame(width: 80)
-                }
-                
-                Text("\(filteredPhotos.count) Foto\(filteredPhotos.count == 1 ? "" : "s")")
+
+                Label("\(filteredPhotos.count)", systemImage: "photo")
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                    .frame(width: 80, alignment: .trailing)
-                
+
+                HStack(spacing: 4) {
+                    Image(systemName: "square.grid.2x2")
+                        .font(.caption2)
+                        .foregroundStyle(.tertiary)
+                    Slider(value: $columnCount, in: 2...6, step: 1)
+                        .frame(width: 72)
+                    Image(systemName: "square.grid.3x3")
+                        .font(.caption2)
+                        .foregroundStyle(.tertiary)
+                }
+
                 Button {
                     showFileImporter = true
                 } label: {
-                    Label("Fotos hinzufügen", systemImage: "plus")
+                    Image(systemName: "plus")
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.small)
@@ -218,18 +220,20 @@ struct PhotoThumbnailView: View {
                     }
             }
             
-            // Category badge
-            HStack(spacing: 4) {
-                Image(systemName: photo.category.icon)
-                    .font(.system(size: 9))
-                Text(photo.category.rawValue)
-                    .font(.system(size: 9, weight: .medium))
+            // Category badge – only for non-general categories
+            if photo.category != .general {
+                HStack(spacing: 4) {
+                    Image(systemName: photo.category.icon)
+                        .font(.system(size: 9))
+                    Text(photo.category.rawValue)
+                        .font(.system(size: 9, weight: .medium))
+                }
+                .padding(.horizontal, 6)
+                .padding(.vertical, 3)
+                .background(.ultraThinMaterial)
+                .clipShape(Capsule())
+                .padding(6)
             }
-            .padding(.horizontal, 6)
-            .padding(.vertical, 3)
-            .background(.ultraThinMaterial)
-            .clipShape(Capsule())
-            .padding(6)
         }
         .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
         .shadow(color: .black.opacity(0.1), radius: 2, y: 1)
@@ -246,53 +250,55 @@ struct PhotoDetailSheet: View {
     
     var body: some View {
         VStack(spacing: 0) {
+            // Header
             HStack {
                 Button("Schließen") { dismiss() }
                     .keyboardShortcut(.cancelAction)
-                
+
                 Spacer()
-                
+
                 Picker("Kategorie", selection: $photo.category) {
                     ForEach(PhotoCategory.allCases) { cat in
                         Label(cat.rawValue, systemImage: cat.icon).tag(cat)
                     }
                 }
-                .frame(width: 180)
-                
-                Button(role: .destructive) {
+                .pickerStyle(.menu)
+
+                Button {
                     onDelete()
                 } label: {
                     Image(systemName: "trash")
+                        .foregroundStyle(.red)
                 }
+                .buttonStyle(.borderless)
             }
             .padding()
             .background(.bar)
-            
+
             Divider()
-            
+
             // Image
             if let uiImage = UIImage(data: photo.imageData) {
                 Image(uiImage: uiImage)
                     .resizable()
                     .aspectRatio(contentMode: .fit)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .padding()
+                    .background(Color(uiColor: .secondarySystemBackground))
             }
-            
+
             Divider()
-            
-            // Caption
-            HStack {
-                TextField("Bildunterschrift…", text: $photo.caption)
+
+            // Caption + Date
+            VStack(alignment: .leading, spacing: 4) {
+                TextField("Bildunterschrift hinzufügen…", text: $photo.caption)
                     .textFieldStyle(.roundedBorder)
-                
-                Text(photo.dateAdded.formatted(date: .abbreviated, time: .shortened))
+
+                Text(photo.dateAdded.formatted(date: .long, time: .omitted))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
             .padding()
             .background(.bar)
         }
-
     }
 }

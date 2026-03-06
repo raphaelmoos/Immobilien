@@ -43,8 +43,7 @@ struct DocumentsTabView: View {
     var body: some View {
         VStack(spacing: 0) {
             // Toolbar
-            HStack {
-                // Category Filter
+            HStack(spacing: 10) {
                 Picker("Kategorie", selection: $selectedCategory) {
                     Text("Alle Kategorien")
                         .tag(nil as DocumentCategory?)
@@ -54,18 +53,15 @@ struct DocumentsTabView: View {
                             .tag(category as DocumentCategory?)
                     }
                 }
-                .frame(width: 200)
+                .pickerStyle(.menu)
 
-                Spacer()
-
-                TextField("Dokumente suchen…", text: $searchText)
+                TextField("Suchen…", text: $searchText)
                     .textFieldStyle(.roundedBorder)
-                    .frame(width: 200)
 
                 Button {
                     showFileImporter = true
                 } label: {
-                    Label("Dokument hinzufügen", systemImage: "plus")
+                    Image(systemName: "plus")
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.small)
@@ -246,7 +242,7 @@ struct DocumentRowView: View {
 
                     Image(systemName: document.iconName)
                         .font(.title3)
-                        .foregroundStyle(.blue)
+                        .foregroundStyle(.accentColor)
                 }
 
                 // Info

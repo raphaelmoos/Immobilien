@@ -220,16 +220,17 @@ struct OilLevelTabView: View {
                 }
                 
                 // Stats Cards
-                HStack(spacing: 12) {
+                let refills = property.oilLevelEntries.filter { $0.wasRefilled }
+                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
                     if let avg = averageConsumption {
                         StatCard(
-                            title: "⌀ Verbrauch/Monat",
+                            title: "Verbrauch / Monat",
                             value: "\(Int(avg)) Liter",
                             icon: "flame.fill",
                             color: .orange
                         )
                     }
-                    
+
                     if let emptyDate = estimatedEmptyDate {
                         StatCard(
                             title: "Voraussichtlich leer",
@@ -238,8 +239,7 @@ struct OilLevelTabView: View {
                             color: .red
                         )
                     }
-                    
-                    let refills = property.oilLevelEntries.filter { $0.wasRefilled }
+
                     if !refills.isEmpty {
                         StatCard(
                             title: "Nachfüllungen",
@@ -277,7 +277,7 @@ struct OilLevelTabView: View {
                                             .foregroundStyle(.secondary)
                                         
                                         if entry.wasRefilled {
-                                            Text("⟵ +\(Int(entry.refilledAmount))L nachgefüllt")
+                                            Label("+\(Int(entry.refilledAmount)) L nachgefüllt", systemImage: "plus.circle.fill")
                                                 .font(.caption)
                                                 .foregroundStyle(.green)
                                         }

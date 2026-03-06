@@ -34,7 +34,7 @@ struct ContactsTabView: View {
     var body: some View {
         VStack(spacing: 0) {
             // Toolbar
-            HStack {
+            HStack(spacing: 10) {
                 Picker("Rolle", selection: $filterRole) {
                     Text("Alle Rollen")
                         .tag(nil as ContactRole?)
@@ -44,18 +44,15 @@ struct ContactsTabView: View {
                             .tag(role as ContactRole?)
                     }
                 }
-                .frame(width: 200)
-                
-                Spacer()
-                
-                TextField("Kontakte suchen…", text: $searchText)
+                .pickerStyle(.menu)
+
+                TextField("Suchen…", text: $searchText)
                     .textFieldStyle(.roundedBorder)
-                    .frame(width: 200)
-                
+
                 Button {
                     showAddContact = true
                 } label: {
-                    Label("Kontakt hinzufügen", systemImage: "plus")
+                    Image(systemName: "plus")
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.small)
@@ -197,29 +194,32 @@ struct ContactRowView: View {
                         Text(contact.displayName)
                             .font(.body)
                             .fontWeight(.medium)
-                        
+                            .lineLimit(1)
+
                         if !contact.company.isEmpty {
-                            Text("• \(contact.company)")
+                            Text(contact.company)
                                 .font(.callout)
                                 .foregroundStyle(.secondary)
+                                .lineLimit(1)
                         }
                     }
-                    
-                    HStack(spacing: 12) {
+
+                    HStack(spacing: 8) {
                         Label(contact.role.rawValue, systemImage: contact.role.icon)
                             .font(.caption)
                             .foregroundStyle(.secondary)
-                        
+                            .lineLimit(1)
+
                         if !contact.phone.isEmpty {
-                            Label(contact.phone, systemImage: "phone.fill")
+                            Image(systemName: "phone.fill")
                                 .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.green)
                         }
-                        
+
                         if !contact.email.isEmpty {
-                            Label(contact.email, systemImage: "envelope.fill")
+                            Image(systemName: "envelope.fill")
                                 .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.blue)
                         }
                     }
                 }
