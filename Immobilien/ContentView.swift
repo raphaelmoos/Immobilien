@@ -6,7 +6,6 @@ struct ContentView: View {
     @Query(sort: \Property.name) private var properties: [Property]
     
     @State private var selectedProperty: Property?
-    @State private var selectedTab: DetailTab = .overview
     @State private var showAddProperty = false
     @State private var searchText = ""
     @State private var showDeleteConfirmation = false
@@ -177,6 +176,7 @@ enum DetailTab: String, CaseIterable, Identifiable {
     case photos = "Fotos"
     case oilLevel = "Ölstand"
     case contacts = "Kontakte"
+    case reminders = "Erinnerungen"
 
     var id: String { rawValue }
 
@@ -188,6 +188,7 @@ enum DetailTab: String, CaseIterable, Identifiable {
         case .photos: return "photo.fill"
         case .oilLevel: return "fuelpump.fill"
         case .contacts: return "person.2.fill"
+        case .reminders: return "bell.fill"
         }
     }
 }

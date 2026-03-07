@@ -4,6 +4,7 @@ import SwiftData
 @main
 struct ImmobilienApp: App {
     @State private var isAuthenticated = false
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
@@ -13,6 +14,11 @@ struct ImmobilienApp: App {
                 AppLockView {
                     isAuthenticated = true
                 }
+            }
+        }
+        .onChange(of: scenePhase) {
+            if scenePhase == .background {
+                isAuthenticated = false
             }
         }
         .modelContainer(for: [

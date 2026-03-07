@@ -352,6 +352,7 @@ struct AddOilLevelEntryView: View {
     @State private var showCapacityError = false
 
     // Liter-Modus
+    @AppStorage("defaultTankCapacity") private var defaultTankCapacity = 3000.0
     @State private var levelString = ""
     @State private var capacityString = "3000"
 
@@ -388,27 +389,7 @@ struct AddOilLevelEntryView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack {
-                Button("Abbrechen") { dismiss() }
-                    .keyboardShortcut(.cancelAction)
-
-                Spacer()
-
-                Text("Neuer Ölstand-Eintrag")
-                    .font(.headline)
-
-                Spacer()
-
-                Button("Speichern") { save() }
-                    .keyboardShortcut(.defaultAction)
-                    .disabled(isSaveDisabled)
-            }
-            .padding()
-            .background(.bar)
-
-            Divider()
-
+        NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
 
@@ -553,6 +534,8 @@ struct AddOilLevelEntryView: View {
                 cmTankHeightString = String(Int(lastEntry.tankHeightInCm))
                 cmTankLengthString = String(Int(lastEntry.tankLengthInCm))
                 cmTankWidthString = String(Int(lastEntry.tankWidthInCm))
+            } else {
+                capacityString = String(Int(defaultTankCapacity))
             }
         }
     }
@@ -566,7 +549,7 @@ struct AddOilLevelEntryView: View {
             let level = Double(levelString.replacingOccurrences(of: ",", with: ".")) ?? 0
             let capacity = Double(capacityString.replacingOccurrences(of: ",", with: ".")) ?? 3000
             guard level <= capacity else { showCapacityError = true; return }
-            entry = OilLevelEntry(
+            entry = OilLevelEntry.make(
                 date: date,
                 levelInLiters: level,
                 tankCapacity: capacity,

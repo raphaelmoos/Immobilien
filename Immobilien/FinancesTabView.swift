@@ -121,14 +121,10 @@ struct FinancesTabView: View {
             .padding(20)
         }
         .sheet(isPresented: $showAddExpense) {
-            NavigationStack {
-                AddExpenseView(property: property)
-            }
+            AddExpenseView(property: property)
         }
         .sheet(item: $selectedExpense) { expense in
-            NavigationStack {
-                ExpenseDetailView(expense: expense, property: property)
-            }
+            ExpenseDetailView(expense: expense, property: property)
         }
     }
     
@@ -269,59 +265,71 @@ struct AddExpenseView: View {
     @State private var notes = ""
     
     var body: some View {
-        Form {
-            Section("Details") {
-                TextField("Name", text: $name)
-                
-                Picker("Typ", selection: $type) {
-                    ForEach(ExpenseType.allCases, id: \.self) { type in
-                        Text(type.rawValue).tag(type)
-                    }
-                }
-                
-                TextField("Betrag", text: $amount)
-                    .keyboardType(.decimalPad)
-                
-                DatePicker("Datum", selection: $date, displayedComponents: .date)
-                
-                Picker("Kategorie", selection: $category) {
-                    ForEach(ExpenseCategory.allCases) { cat in
-                        Label(cat.rawValue, systemImage: cat.icon).tag(cat)
-                    }
-                }
-            }
-            
-            Section("Wiederholung") {
-                Toggle("Wiederkehrend", isOn: $isRecurring)
-                
-                if isRecurring {
-                    Picker("Intervall", selection: $recurringInterval) {
-                        ForEach(RecurringInterval.allCases) { interval in
-                            Text(interval.rawValue).tag(interval)
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 16) {
+                    GroupBox {
+                        VStack(spacing: 12) {
+                            TextField("Name", text: $name)
+                                .textFieldStyle(.roundedBorder)
+
+                            Picker("Typ", selection: $type) {
+                                ForEach(ExpenseType.allCases, id: \.self) { t in
+                                    Text(t.rawValue).tag(t)
+                                }
+                            }
+                            .pickerStyle(.segmented)
+
+                            TextField("Betrag (€)", text: $amount)
+                                .keyboardType(.decimalPad)
+                                .textFieldStyle(.roundedBorder)
+
+                            DatePicker("Datum", selection: $date, displayedComponents: .date)
+
+                            Picker("Kategorie", selection: $category) {
+                                ForEach(ExpenseCategory.allCases) { cat in
+                                    Label(cat.rawValue, systemImage: cat.icon).tag(cat)
+                                }
+                            }
                         }
+                    } label: {
+                        Label("Details", systemImage: "info.circle.fill")
+                    }
+
+                    GroupBox {
+                        VStack(spacing: 8) {
+                            Toggle("Wiederkehrend", isOn: $isRecurring)
+                            if isRecurring {
+                                Picker("Intervall", selection: $recurringInterval) {
+                                    ForEach(RecurringInterval.allCases) { interval in
+                                        Text(interval.rawValue).tag(interval)
+                                    }
+                                }
+                            }
+                        }
+                    } label: {
+                        Label("Wiederholung", systemImage: "repeat")
+                    }
+
+                    GroupBox {
+                        TextEditor(text: $notes)
+                            .frame(minHeight: 100)
+                    } label: {
+                        Label("Notizen", systemImage: "note.text")
                     }
                 }
+                .padding(20)
             }
-            
-            Section("Notizen") {
-                TextEditor(text: $notes)
-                    .frame(minHeight: 100)
-            }
-        }
-        .navigationTitle("Transaktion hinzufügen")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button("Abbrechen") {
-                    dismiss()
+            .navigationTitle("Transaktion hinzufügen")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Abbrechen") { dismiss() }
                 }
-            }
-            
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Hinzufügen") {
-                    addExpense()
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Hinzufügen") { addExpense() }
+                        .disabled(name.isEmpty || amount.isEmpty)
                 }
-                .disabled(name.isEmpty || amount.isEmpty)
             }
         }
     }
@@ -361,6 +369,7 @@ struct ExpenseDetailView: View {
     @State private var showDeleteConfirmation = false
     
     var body: some View {
+        NavigationStack {
         ScrollView {
             VStack(spacing: 20) {
                 // Amount Header
@@ -441,6 +450,7 @@ struct ExpenseDetailView: View {
         } message: {
             Text("Diese Aktion kann nicht rückgängig gemacht werden.")
         }
+        } // NavigationStack
     }
     
     private var categoryColor: Color { expense.category.swiftUIColor }

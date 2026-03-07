@@ -42,6 +42,12 @@ struct PropertyDetailView_iOS: View {
                     Label(DetailTab.contacts.rawValue, systemImage: DetailTab.contacts.icon)
                 }
                 .tag(DetailTab.contacts)
+
+            RemindersTabView(property: property)
+                .tabItem {
+                    Label(DetailTab.reminders.rawValue, systemImage: DetailTab.reminders.icon)
+                }
+                .tag(DetailTab.reminders)
         }
         .navigationTitle(property.name)
         .navigationBarTitleDisplayMode(.large)

@@ -249,56 +249,53 @@ struct PhotoDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
     
     var body: some View {
-        VStack(spacing: 0) {
-            // Header
-            HStack {
-                Button("Schließen") { dismiss() }
-                    .keyboardShortcut(.cancelAction)
+        NavigationStack {
+            VStack(spacing: 0) {
+                // Image
+                if let uiImage = UIImage(data: photo.imageData) {
+                    Image(uiImage: uiImage)
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(Color(uiColor: .secondarySystemBackground))
+                }
 
-                Spacer()
+                Divider()
 
-                Picker("Kategorie", selection: $photo.category) {
-                    ForEach(PhotoCategory.allCases) { cat in
-                        Label(cat.rawValue, systemImage: cat.icon).tag(cat)
+                // Caption + Date
+                VStack(alignment: .leading, spacing: 4) {
+                    TextField("Bildunterschrift hinzufügen…", text: $photo.caption)
+                        .textFieldStyle(.roundedBorder)
+                    Text(photo.dateAdded.formatted(date: .long, time: .omitted))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .padding()
+                .background(.bar)
+            }
+            .navigationTitle(photo.caption.isEmpty ? "Foto" : photo.caption)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Schließen") { dismiss() }
+                }
+                ToolbarItem(placement: .principal) {
+                    Picker("Kategorie", selection: $photo.category) {
+                        ForEach(PhotoCategory.allCases) { cat in
+                            Label(cat.rawValue, systemImage: cat.icon).tag(cat)
+                        }
                     }
+                    .pickerStyle(.menu)
                 }
-                .pickerStyle(.menu)
-
-                Button {
-                    onDelete()
-                } label: {
-                    Image(systemName: "trash")
-                        .foregroundStyle(.red)
+                ToolbarItem(placement: .destructiveAction) {
+                    Button {
+                        onDelete()
+                    } label: {
+                        Image(systemName: "trash")
+                    }
+                    .foregroundStyle(.red)
                 }
-                .buttonStyle(.borderless)
             }
-            .padding()
-            .background(.bar)
-
-            Divider()
-
-            // Image
-            if let uiImage = UIImage(data: photo.imageData) {
-                Image(uiImage: uiImage)
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(Color(uiColor: .secondarySystemBackground))
-            }
-
-            Divider()
-
-            // Caption + Date
-            VStack(alignment: .leading, spacing: 4) {
-                TextField("Bildunterschrift hinzufügen…", text: $photo.caption)
-                    .textFieldStyle(.roundedBorder)
-
-                Text(photo.dateAdded.formatted(date: .long, time: .omitted))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            .padding()
-            .background(.bar)
         }
     }
 }

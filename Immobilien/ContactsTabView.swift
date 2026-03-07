@@ -321,23 +321,7 @@ struct AddContactView: View {
     }
     
     var body: some View {
-        VStack(spacing: 0) {
-            HStack {
-                Button("Abbrechen") { dismiss() }
-                    .keyboardShortcut(.cancelAction)
-                Spacer()
-                Text("Neuer Kontakt")
-                    .font(.headline)
-                Spacer()
-                Button("Hinzufügen") { save() }
-                    .keyboardShortcut(.defaultAction)
-                    .disabled(!isValid)
-            }
-            .padding()
-            .background(.bar)
-            
-            Divider()
-            
+        NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
                     GroupBox {
@@ -458,26 +442,7 @@ struct EditContactView: View {
     @State private var notes = ""
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack {
-                Spacer()
-                Text("Kontakt bearbeiten")
-                    .font(.headline)
-                Spacer()
-                Button("Fertig") {
-                    contact.phone = phone
-                    contact.email = email
-                    contact.street = street
-                    contact.notes = notes
-                    dismiss()
-                }
-                .keyboardShortcut(.defaultAction)
-            }
-            .padding()
-            .background(.bar)
-
-            Divider()
-
+        NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
                     GroupBox {

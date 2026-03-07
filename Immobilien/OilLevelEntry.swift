@@ -88,34 +88,25 @@ final class OilLevelEntry {
         )
     }
     
-    // Convenience initializer for direct liter input
-    convenience init(
+    /// Static factory for direct liter input. Derives cm dimensions from a cubic tank approximation.
+    static func make(
         date: Date,
         levelInLiters: Double,
         tankCapacity: Double,
         notes: String = "",
         wasRefilled: Bool = false,
         refilledAmount: Double = 0
-    ) {
-        // Estimate reasonable default dimensions for a tank with the given capacity
-        // Using a roughly cubic tank as default
+    ) -> OilLevelEntry {
         let volumeInCm3 = tankCapacity * 1000.0
-        let sideLength = pow(volumeInCm3, 1.0/3.0)
-        
-        let tankLength = sideLength
-        let tankWidth = sideLength
-        let tankHeight = sideLength
-        
-        // Calculate what height in cm gives us the desired liters
-        let fillPercentage = levelInLiters / tankCapacity
-        let levelInCm = tankHeight * fillPercentage
-        
-        self.init(
+        let sideLength = pow(volumeInCm3, 1.0 / 3.0)
+        let fillPercentage = tankCapacity > 0 ? levelInLiters / tankCapacity : 0
+        let levelInCm = sideLength * fillPercentage
+        return OilLevelEntry(
             date: date,
             levelInCm: levelInCm,
-            tankLengthInCm: tankLength,
-            tankWidthInCm: tankWidth,
-            tankHeightInCm: tankHeight,
+            tankLengthInCm: sideLength,
+            tankWidthInCm: sideLength,
+            tankHeightInCm: sideLength,
             notes: notes,
             wasRefilled: wasRefilled,
             refilledAmount: refilledAmount

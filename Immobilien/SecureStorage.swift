@@ -47,7 +47,7 @@ enum SecureStorage {
     // MARK: - Key Management
 
     /// Loads the AES-GCM key from the Keychain, creating and storing it on first use.
-    static func loadOrCreateKey() -> SymmetricKey? {
+    private static func loadOrCreateKey() -> SymmetricKey? {
         if let existing = loadKeyFromKeychain() {
             return existing
         }

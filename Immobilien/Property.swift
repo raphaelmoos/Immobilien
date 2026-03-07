@@ -21,6 +21,7 @@ final class Property {
     @Relationship(deleteRule: .cascade) var oilLevelEntries: [OilLevelEntry]
     @Relationship(deleteRule: .cascade) var contacts: [PropertyContact]
     @Relationship(deleteRule: .cascade) var expenses: [PropertyExpense]
+    @Relationship(deleteRule: .cascade) var reminders: [PropertyReminder]
     
     var fullAddress: String {
         "\(street) \(houseNumber), \(postalCode) \(city)"
@@ -79,6 +80,7 @@ final class Property {
         self.oilLevelEntries = []
         self.contacts = []
         self.expenses = []
+        self.reminders = []
     }
 }
 
