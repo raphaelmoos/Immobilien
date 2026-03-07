@@ -334,76 +334,171 @@ struct OilLevelTabView: View {
 
 // MARK: - Add Oil Level Entry
 
+enum OilInputMode: String, CaseIterable {
+    case liters = "Liter"
+    case centimeters = "Zentimeter"
+}
+
 struct AddOilLevelEntryView: View {
     @Environment(\.dismiss) private var dismiss
     let property: Property
     var onSave: (OilLevelEntry) -> Void
-    
+
+    @State private var inputMode: OilInputMode = .liters
     @State private var date = Date.now
-    @State private var levelString = ""
-    @State private var capacityString = "3000"
     @State private var notes = ""
     @State private var wasRefilled = false
     @State private var refilledAmountString = ""
     @State private var showCapacityError = false
-    
+
+    // Liter-Modus
+    @State private var levelString = ""
+    @State private var capacityString = "3000"
+
+    // CM-Modus
+    @State private var cmLevelString = ""
+    @State private var cmTankHeightString = "150"
+    @State private var cmTankLengthString = "200"
+    @State private var cmTankWidthString = "100"
+
+    private var isSaveDisabled: Bool {
+        switch inputMode {
+        case .liters: return levelString.isEmpty
+        case .centimeters: return cmLevelString.isEmpty
+        }
+    }
+
+    private var previewValues: (liters: Double, capacity: Double, percentage: Double)? {
+        switch inputMode {
+        case .liters:
+            guard let l = Double(levelString.replacingOccurrences(of: ",", with: ".")),
+                  let c = Double(capacityString.replacingOccurrences(of: ",", with: ".")),
+                  c > 0 else { return nil }
+            return (l, c, min((l / c) * 100, 100))
+        case .centimeters:
+            guard let h = Double(cmLevelString.replacingOccurrences(of: ",", with: ".")),
+                  let th = Double(cmTankHeightString.replacingOccurrences(of: ",", with: ".")),
+                  let tl = Double(cmTankLengthString.replacingOccurrences(of: ",", with: ".")),
+                  let tw = Double(cmTankWidthString.replacingOccurrences(of: ",", with: ".")),
+                  th > 0 else { return nil }
+            let liters = OilLevelEntry.calculateLitersFromCm(heightInCm: h, tankLength: tl, tankWidth: tw, tankHeight: th)
+            let capacity = OilLevelEntry.calculateTankCapacity(length: tl, width: tw, height: th)
+            return (liters, capacity, min((liters / capacity) * 100, 100))
+        }
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             HStack {
                 Button("Abbrechen") { dismiss() }
                     .keyboardShortcut(.cancelAction)
-                
+
                 Spacer()
-                
+
                 Text("Neuer Ölstand-Eintrag")
                     .font(.headline)
-                
+
                 Spacer()
-                
+
                 Button("Speichern") { save() }
                     .keyboardShortcut(.defaultAction)
-                    .disabled(levelString.isEmpty)
+                    .disabled(isSaveDisabled)
             }
             .padding()
             .background(.bar)
-            
+
             Divider()
-            
+
             ScrollView {
                 VStack(spacing: 16) {
+
+                    Picker("Eingabemodus", selection: $inputMode) {
+                        ForEach(OilInputMode.allCases, id: \.self) { mode in
+                            Text(mode.rawValue).tag(mode)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+
                     GroupBox {
-                        VStack(spacing: 12) {
-                            LabeledContent("Datum") {
-                                DatePicker("", selection: $date, displayedComponents: .date)
-                                    .labelsHidden()
-                            }
-                            
-                            LabeledContent("Ölstand (Liter)") {
-                                TextField("z.B. 1500", text: $levelString)
-                                    .textFieldStyle(.roundedBorder)
-                                    .frame(width: 150)
-                            }
-                            
-                            LabeledContent("Tankkapazität (Liter)") {
-                                TextField("z.B. 3000", text: $capacityString)
-                                    .textFieldStyle(.roundedBorder)
-                                    .frame(width: 150)
-                            }
+                        LabeledContent("Datum") {
+                            DatePicker("", selection: $date, displayedComponents: .date)
+                                .labelsHidden()
                         }
                     } label: {
-                        Label("Messdaten", systemImage: "fuelpump.fill")
+                        Label("Allgemein", systemImage: "calendar")
                             .font(.headline)
                     }
-                    
+
+                    if inputMode == .liters {
+                        GroupBox {
+                            VStack(spacing: 12) {
+                                LabeledContent("Ölstand (Liter)") {
+                                    TextField("z.B. 1500", text: $levelString)
+                                        .textFieldStyle(.roundedBorder)
+                                        .frame(width: 150)
+                                        .keyboardType(.decimalPad)
+                                }
+
+                                LabeledContent("Tankkapazität (Liter)") {
+                                    TextField("z.B. 3000", text: $capacityString)
+                                        .textFieldStyle(.roundedBorder)
+                                        .frame(width: 150)
+                                        .keyboardType(.decimalPad)
+                                }
+                            }
+                        } label: {
+                            Label("Messdaten", systemImage: "fuelpump.fill")
+                                .font(.headline)
+                        }
+                    } else {
+                        GroupBox {
+                            VStack(spacing: 12) {
+                                LabeledContent("Aktueller Ölstand (cm)") {
+                                    TextField("z.B. 85", text: $cmLevelString)
+                                        .textFieldStyle(.roundedBorder)
+                                        .frame(width: 150)
+                                        .keyboardType(.decimalPad)
+                                }
+
+                                Divider()
+
+                                LabeledContent("Tankhöhe gesamt (cm)") {
+                                    TextField("z.B. 150", text: $cmTankHeightString)
+                                        .textFieldStyle(.roundedBorder)
+                                        .frame(width: 150)
+                                        .keyboardType(.decimalPad)
+                                }
+
+                                LabeledContent("Tanklänge (cm)") {
+                                    TextField("z.B. 200", text: $cmTankLengthString)
+                                        .textFieldStyle(.roundedBorder)
+                                        .frame(width: 150)
+                                        .keyboardType(.decimalPad)
+                                }
+
+                                LabeledContent("Tankbreite (cm)") {
+                                    TextField("z.B. 100", text: $cmTankWidthString)
+                                        .textFieldStyle(.roundedBorder)
+                                        .frame(width: 150)
+                                        .keyboardType(.decimalPad)
+                                }
+                            }
+                        } label: {
+                            Label("Messdaten (Zentimeter)", systemImage: "ruler.fill")
+                                .font(.headline)
+                        }
+                    }
+
                     GroupBox {
                         VStack(spacing: 12) {
                             Toggle("Nachgefüllt?", isOn: $wasRefilled)
-                            
+
                             if wasRefilled {
                                 LabeledContent("Nachgefüllte Menge (Liter)") {
                                     TextField("z.B. 2000", text: $refilledAmountString)
                                         .textFieldStyle(.roundedBorder)
                                         .frame(width: 150)
+                                        .keyboardType(.decimalPad)
                                 }
                             }
                         }
@@ -411,7 +506,7 @@ struct AddOilLevelEntryView: View {
                         Label("Nachfüllung", systemImage: "arrow.up.circle.fill")
                             .font(.headline)
                     }
-                    
+
                     GroupBox {
                         TextField("Optionale Notizen…", text: $notes, axis: .vertical)
                             .lineLimit(3...5)
@@ -419,25 +514,22 @@ struct AddOilLevelEntryView: View {
                         Label("Notizen", systemImage: "note.text")
                             .font(.headline)
                     }
-                    
-                    // Preview
-                    if let level = Double(levelString.replacingOccurrences(of: ",", with: ".")),
-                       let capacity = Double(capacityString.replacingOccurrences(of: ",", with: ".")) {
-                        let percentage = min((level / capacity) * 100, 100)
+
+                    if let preview = previewValues {
                         GroupBox {
-                            HStack {
-                                GaugeView(percentage: percentage)
+                            HStack(spacing: 16) {
+                                GaugeView(percentage: preview.percentage)
                                     .frame(width: 56, height: 56)
-                                
+
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text("\(Int(percentage))% gefüllt")
+                                    Text("\(Int(preview.percentage))% gefüllt")
                                         .font(.title3)
                                         .fontWeight(.semibold)
-                                    Text("\(Int(level)) von \(Int(capacity)) Liter")
+                                    Text("\(Int(preview.liters)) von \(Int(preview.capacity)) Liter")
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
-                                
+
                                 Spacer()
                             }
                         } label: {
@@ -449,7 +541,6 @@ struct AddOilLevelEntryView: View {
                 .padding()
             }
         }
-
         // MEDIUM-04: Warn when oil level exceeds tank capacity
         .alert("Ungültiger Wert", isPresented: $showCapacityError) {
             Button("OK", role: .cancel) {}
@@ -457,34 +548,51 @@ struct AddOilLevelEntryView: View {
             Text("Der Ölstand darf die Tankkapazität nicht überschreiten.")
         }
         .onAppear {
-            // Use last known capacity
             if let lastEntry = property.oilLevelEntries.sorted(by: { $0.date > $1.date }).first {
                 capacityString = String(Int(lastEntry.tankCapacity))
+                cmTankHeightString = String(Int(lastEntry.tankHeightInCm))
+                cmTankLengthString = String(Int(lastEntry.tankLengthInCm))
+                cmTankWidthString = String(Int(lastEntry.tankWidthInCm))
             }
         }
     }
-    
-    private func save() {
-        let level = Double(levelString.replacingOccurrences(of: ",", with: ".")) ?? 0
-        let capacity = Double(capacityString.replacingOccurrences(of: ",", with: ".")) ?? 3000
 
-        // MEDIUM-04: Reject entries where level exceeds tank capacity
-        guard level <= capacity else {
-            showCapacityError = true
-            return
+    private func save() {
+        let refilled = Double(refilledAmountString.replacingOccurrences(of: ",", with: ".")) ?? 0
+        let entry: OilLevelEntry
+
+        switch inputMode {
+        case .liters:
+            let level = Double(levelString.replacingOccurrences(of: ",", with: ".")) ?? 0
+            let capacity = Double(capacityString.replacingOccurrences(of: ",", with: ".")) ?? 3000
+            guard level <= capacity else { showCapacityError = true; return }
+            entry = OilLevelEntry(
+                date: date,
+                levelInLiters: level,
+                tankCapacity: capacity,
+                notes: notes,
+                wasRefilled: wasRefilled,
+                refilledAmount: refilled
+            )
+
+        case .centimeters:
+            let cmLevel = Double(cmLevelString.replacingOccurrences(of: ",", with: ".")) ?? 0
+            let cmHeight = Double(cmTankHeightString.replacingOccurrences(of: ",", with: ".")) ?? 150
+            let cmLength = Double(cmTankLengthString.replacingOccurrences(of: ",", with: ".")) ?? 200
+            let cmWidth = Double(cmTankWidthString.replacingOccurrences(of: ",", with: ".")) ?? 100
+            guard cmLevel <= cmHeight else { showCapacityError = true; return }
+            entry = OilLevelEntry(
+                date: date,
+                levelInCm: cmLevel,
+                tankLengthInCm: cmLength,
+                tankWidthInCm: cmWidth,
+                tankHeightInCm: cmHeight,
+                notes: notes,
+                wasRefilled: wasRefilled,
+                refilledAmount: refilled
+            )
         }
 
-        let refilled = Double(refilledAmountString.replacingOccurrences(of: ",", with: ".")) ?? 0
-
-        let entry = OilLevelEntry(
-            date: date,
-            levelInLiters: level,
-            tankCapacity: capacity,
-            notes: notes,
-            wasRefilled: wasRefilled,
-            refilledAmount: refilled
-        )
-        
         onSave(entry)
         dismiss()
     }

@@ -6,14 +6,32 @@ struct AppLockView: View {
 
     @State private var authError: String?
     @State private var isAuthenticating = false
+    @State private var biometryType: LABiometryType = .none
+
+    private var biometryIcon: String {
+        switch biometryType {
+        case .faceID:   return "faceid"
+        case .touchID:  return "touchid"
+        default:        return "lock.fill"
+        }
+    }
+
+    private var biometryLabel: String {
+        switch biometryType {
+        case .faceID:   return "Mit Face ID entsperren"
+        case .touchID:  return "Mit Touch ID entsperren"
+        default:        return "Entsperren"
+        }
+    }
 
     var body: some View {
         VStack(spacing: 24) {
             Spacer()
 
-            Image(systemName: "lock.fill")
+            Image(systemName: biometryIcon)
                 .font(.system(size: 64))
                 .foregroundStyle(.secondary)
+                .symbolEffect(.pulse, isActive: isAuthenticating)
 
             VStack(spacing: 8) {
                 Text("Immobilien-Verwaltung")
@@ -37,8 +55,9 @@ struct AppLockView: View {
             Button {
                 authenticate()
             } label: {
-                Label(isAuthenticating ? "Wird geprüft…" : "Entsperren", systemImage: "lock.open.fill")
-                    .frame(minWidth: 160)
+                Label(isAuthenticating ? "Wird geprüft…" : biometryLabel,
+                      systemImage: isAuthenticating ? "ellipsis" : biometryIcon)
+                    .frame(minWidth: 220)
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
@@ -49,7 +68,16 @@ struct AppLockView: View {
         }
         .padding()
         .onAppear {
+            detectBiometry()
             authenticate()
+        }
+    }
+
+    private func detectBiometry() {
+        let context = LAContext()
+        var error: NSError?
+        if context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error) {
+            biometryType = context.biometryType
         }
     }
 
